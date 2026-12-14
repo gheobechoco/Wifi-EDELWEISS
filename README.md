@@ -10,9 +10,10 @@ Tout se règle dans le bloc `CONFIG` en haut du script de `index.html` : nom du 
 
 Dans Google Forms : **Paramètres → Présentation → Message de confirmation**, écrire par exemple :
 
-> Merci ! Touchez ce lien pour obtenir le Wi-Fi : https://gheobechoco.github.io/Wifi-EDELWEISS/#merci
+> Merci ! Touchez ce lien pour obtenir le Wi-Fi : https://wifi-edelweiss.vercel.app/#merci
 
 ## Mise en ligne
 
-Dépôt GitHub → **Settings → Pages** → Source : *Deploy from a branch*, branche `main`, dossier `/ (root)`.
-Adresse de la page : https://gheobechoco.github.io/Wifi-EDELWEISS/ (c'est elle qu'il faut mettre dans le QR code).
+Page hébergée sur Vercel : https://wifi-edelweiss.vercel.app/ (c'est elle qu'il faut mettre dans le QR code).
+
+Pour que chaque modification sur GitHub se mette en ligne automatiquement, relier ce dépôt au projet Vercel « wifi-edelweiss » (Vercel → projet → Settings → Git).
