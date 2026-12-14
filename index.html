@@ -85,17 +85,15 @@
   <section class="screen active" id="s-ask">
     <img class="logo" src="logo.png" alt="" width="64" height="64">
     <p class="place" data-fill="nomEtablissement"></p>
-    <h1>Bienvenue ! Une petite question avant le Wi-Fi ?</h1>
-    <p>Répondez à notre questionnaire en quelques instants. Le code Wi-Fi s'affiche juste après.</p>
-    <button class="btn btn-primary" id="btn-yes">Oui, je réponds</button>
-    <button class="btn btn-ghost" id="btn-no">Non merci, afficher le Wi-Fi</button>
+    <h1>Bienvenue ! Une petite question avant le Wi-Fi</h1>
+    <p>Répondez à notre questionnaire en quelques instants. L'accès au Wi-Fi vous est donné dès qu'il est envoyé.</p>
+    <button class="btn btn-primary" id="btn-yes">Répondre au questionnaire</button>
   </section>
 
   <!-- 2a. Formulaire intégré (Tally) -->
   <section class="screen" id="s-embed">
     <h1>Questionnaire</h1>
     <div class="frame-wrap"><iframe id="tally-frame" title="Questionnaire" loading="lazy"></iframe></div>
-    <button class="btn btn-ghost" id="btn-embed-skip">Passer et afficher le Wi-Fi</button>
   </section>
 
   <!-- 3. Identifiants Wi-Fi -->
@@ -177,7 +175,6 @@ if (location.hash === "#merci") {
   try { if (localStorage.getItem(KEY)) showWifi(false); } catch (e) {}
 }
 
-$("btn-no").onclick = () => showWifi(false);
 
 $("btn-yes").onclick = () => {
   if (CONFIG.tallyId) {
@@ -189,7 +186,6 @@ $("btn-yes").onclick = () => {
   }
 };
 
-$("btn-embed-skip").onclick = () => showWifi(false);
 
 // Tally prévient la page quand le formulaire intégré est envoyé
 window.addEventListener("message", (e) => {
