@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wi-Fi invités</title>
+<style>
+  :root {
+    --bg: #f4f1ec;
+    --card: #ffffff;
+    --ink: #1d1d1f;
+    --muted: #6b6b70;
+    --accent: #2f6b4f;
+    --accent-ink: #ffffff;
+    --line: #e4e0d8;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 40px rgba(0,0,0,.08);
+    width: 100%;
+    max-width: 420px;
+    padding: 28px 24px;
+  }
+  .screen { display: none; }
+  .screen.active { display: block; animation: in .25s ease-out; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .icon {
+    width: 56px; height: 56px; border-radius: 16px;
+    background: #e6efe9; color: var(--accent);
+    display: grid; place-items: center; margin-bottom: 18px;
+  }
+  .logo { display: block; width: 64px; height: 64px; margin-bottom: 14px; }
+  .place { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  h1 { font-size: 24px; line-height: 1.25; margin: 0 0 10px; }
+  p { color: var(--muted); line-height: 1.5; margin: 0 0 22px; font-size: 16px; }
+  .btn {
+    display: block; width: 100%; border: 0; cursor: pointer;
+    font: inherit; font-size: 17px; font-weight: 600;
+    padding: 15px 18px; border-radius: 14px; text-align: center; text-decoration: none;
+    transition: transform .08s, opacity .15s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-ghost { background: transparent; color: var(--muted); margin-top: 8px; font-weight: 500; }
+  .btn + .btn-primary { margin-top: 10px; }
+  .field {
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .field .label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .field .value { font-size: 18px; font-weight: 600; word-break: break-all; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .field > div { flex: 1; min-width: 0; }
+  .copy {
+    flex: none; border: 1px solid var(--line); background: #faf9f7; color: var(--ink);
+    font: inherit; font-size: 14px; font-weight: 600; border-radius: 10px; padding: 8px 12px; cursor: pointer;
+  }
+  .copy.ok { background: #e6efe9; color: var(--accent); border-color: #cfe0d5; }
+  .thanks { background: #e6efe9; color: var(--accent); border-radius: 12px; padding: 10px 14px; font-size: 15px; font-weight: 500; margin-bottom: 18px; display: none; }
+  .help { font-size: 14px; margin: 16px 0 0; }
+  .frame-wrap { margin: 0 -24px 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .frame-wrap iframe { display: block; width: 100%; height: 60vh; border: 0; }
+  .card.wide { max-width: 560px; }
+</style>
+</head>
+<body>
+
+<main class="card" id="card">
+
+  <!-- 1. Pop-up d'accueil -->
+  <section class="screen active" id="s-ask">
+    <img class="logo" src="logo.png" alt="" width="64" height="64">
+    <p class="place" data-fill="nomEtablissement"></p>
+    <h1>Bienvenue ! Une petite question avant le Wi-Fi ?</h1>
+    <p>Répondez à notre questionnaire en quelques instants. Le code Wi-Fi s'affiche juste après.</p>
+    <button class="btn btn-primary" id="btn-yes">Oui, je réponds</button>
+    <button class="btn btn-ghost" id="btn-no">Non merci, afficher le Wi-Fi</button>
+  </section>
+
+  <!-- 2a. Formulaire intégré (Tally) -->
+  <section class="screen" id="s-embed">
+    <h1>Questionnaire</h1>
+    <div class="frame-wrap"><iframe id="tally-frame" title="Questionnaire" loading="lazy"></iframe></div>
+    <button class="btn btn-ghost" id="btn-embed-skip">Passer et afficher le Wi-Fi</button>
+  </section>
+
+  <!-- 3. Identifiants Wi-Fi -->
+  <section class="screen" id="s-wifi">
+    <div class="icon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <div class="thanks" id="thanks">Merci pour votre réponse !</div>
+    <h1>Connectez-vous au Wi-Fi</h1>
+    <p>Ouvrez les réglages Wi-Fi de votre téléphone, choisissez le réseau ci-dessous et collez le mot de passe.</p>
+
+    <div class="field">
+      <div><div class="label">Réseau</div><div class="value" data-fill="ssid"></div></div>
+      <button class="copy" data-copy="ssid">Copier</button>
+    </div>
+    <div class="field">
+      <div><div class="label">Mot de passe</div><div class="value" data-fill="motDePasse"></div></div>
+      <button class="copy" data-copy="motDePasse">Copier</button>
+    </div>
+
+    <p class="help">Bonne connexion !</p>
+  </section>
+
+</main>
+
+<script>
+/* ============================================================
+   CONFIGURATION — c'est la seule partie à modifier
+   ============================================================ */
+const CONFIG = {
+  nomEtablissement: "Edelweiss",
+  ssid: "NOM_DU_RESEAU",
+  motDePasse: "MOT_DE_PASSE",
+
+  // Option A — lien vers le formulaire Google Forms (ou Tally).
+  // « Oui » emmène le visiteur sur le formulaire. Pour qu'il revienne
+  // au Wi-Fi, mettez dans le message de confirmation du formulaire
+  // le lien de cette page suivi de #merci
+  // (ex. https://gheobechoco.github.io/Wifi-EDELWEISS/#merci).
+  formulaireUrl: "https://forms.gle/VOTRE_LIEN",
+
+  // Option B (recommandée) — identifiant d'un formulaire Tally.
+  // Ex. pour https://tally.so/r/w4Ab2X, mettre "w4Ab2X".
+  // Le formulaire s'affiche DANS la page et le Wi-Fi apparaît
+  // automatiquement dès qu'il est envoyé. Laisser "" pour utiliser l'option A.
+  tallyId: "",
+
+  // Ne plus reposer la question à un visiteur qui a déjà répondu.
+  memoriser: true
+};
+/* ============================================================ */
+
+const $ = (id) => document.getElementById(id);
+const KEY = "wifi-questionnaire-repondu";
+
+document.querySelectorAll("[data-fill]").forEach(el => {
+  el.textContent = CONFIG[el.dataset.fill];
+});
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+  $("card").classList.toggle("wide", id === "s-embed");
+  window.scrollTo(0, 0);
+}
+
+function showWifi(answered) {
+  if (answered) {
+    $("thanks").style.display = "block";
+    if (CONFIG.memoriser) try { localStorage.setItem(KEY, "1"); } catch (e) {}
+  }
+  show("s-wifi");
+}
+
+// Retour depuis le formulaire (lien …#merci) : Wi-Fi + remerciement
+if (location.hash === "#merci") {
+  showWifi(true);
+} else if (CONFIG.memoriser) {
+  // Visiteur déjà venu : directement au Wi-Fi
+  try { if (localStorage.getItem(KEY)) showWifi(false); } catch (e) {}
+}
+
+$("btn-no").onclick = () => showWifi(false);
+
+$("btn-yes").onclick = () => {
+  if (CONFIG.tallyId) {
+    $("tally-frame").src = "https://tally.so/embed/" + encodeURIComponent(CONFIG.tallyId) +
+      "?hideTitle=1&transparentBackground=1&dynamicHeight=1";
+    show("s-embed");
+  } else {
+    location.href = CONFIG.formulaireUrl;
+  }
+};
+
+$("btn-embed-skip").onclick = () => showWifi(false);
+
+// Tally prévient la page quand le formulaire intégré est envoyé
+window.addEventListener("message", (e) => {
+  if (!/(^|\.)tally\.so$/.test(new URL(e.origin).hostname)) return;
+  const data = typeof e.data === "string" ? e.data : JSON.stringify(e.data || "");
+  if (data.includes("Tally.FormSubmitted")) setTimeout(() => showWifi(true), 1200);
+});
+
+// Boutons « Copier »
+document.querySelectorAll("[data-copy]").forEach(btn => {
+  btn.onclick = async () => {
+    const text = CONFIG[btn.dataset.copy];
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const t = document.createElement("textarea");
+      t.value = text; document.body.appendChild(t); t.select();
+      document.execCommand("copy"); t.remove();
+    }
+    btn.textContent = "Copié ✓"; btn.classList.add("ok");
+    setTimeout(() => { btn.textContent = "Copier"; btn.classList.remove("ok"); }, 1800);
+  };
+});
+</script>
+</body>
+</html>
