@@ -3,121 +3,254 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Wi-Fi invités</title>
+<meta name="theme-color" content="#eef5fb">
+<title>Edelweiss · Wi-Fi invités</title>
+<link rel="icon" href="logo.png">
 <style>
   :root {
-    --bg: #f4f1ec;
-    --card: #ffffff;
-    --ink: #1d1d1f;
-    --muted: #6b6b70;
-    --accent: #2f6b4f;
-    --accent-ink: #ffffff;
-    --line: #e4e0d8;
-    --radius: 18px;
+    --sky: #4f9bd3;          /* bleu du logo */
+    --sky-soft: #e4f0fa;
+    --navy: #16324f;
+    --ink: #1b2a3a;
+    --muted: #5f7184;
+    --line: #dbe6f0;
+    --card: rgba(255,255,255,.86);
+    --bg1: #f6fafd;
+    --bg2: #e7f1fa;
+    --ok: #2e8b6a;
+    --ok-soft: #e3f4ec;
+    --shadow: 0 1px 2px rgba(22,50,79,.06), 0 18px 50px -12px rgba(22,50,79,.22);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --sky: #7fb9e6; --sky-soft: rgba(127,185,230,.14);
+      --navy: #cfe3f5; --ink: #e8eef4; --muted: #9fb0c1; --line: rgba(255,255,255,.12);
+      --card: rgba(22,32,44,.82); --bg1: #0d1620; --bg2: #13263a;
+      --ok: #6fd1a8; --ok-soft: rgba(111,209,168,.14);
+      --shadow: 0 18px 50px -12px rgba(0,0,0,.6);
+    }
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
+  html, body { margin: 0; min-height: 100%; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
+    font-family: var(--sans);
     color: var(--ink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    background:
+      radial-gradient(1100px 600px at 110% -10%, var(--bg2), transparent 60%),
+      radial-gradient(900px 500px at -20% 110%, var(--bg2), transparent 55%),
+      var(--bg1);
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: max(28px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
   }
+
+  /* En-tête */
+  .brand { text-align: center; margin: 8px 0 22px; }
+  .logo-wrap {
+    width: 92px; height: 92px; margin: 0 auto 14px; border-radius: 50%;
+    background: #fff; display: grid; place-items: center;
+    box-shadow: 0 0 0 8px var(--sky-soft), 0 10px 30px -8px rgba(79,155,211,.55);
+  }
+  .logo-wrap img { width: 62px; height: 62px; }
+  .brand-name {
+    font-family: var(--serif); font-size: 26px; letter-spacing: .32em; text-indent: .32em;
+    color: var(--navy); margin: 0; font-weight: 600; text-transform: uppercase;
+  }
+  .brand-sub {
+    margin: 6px 0 0; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+  }
+
+  /* Carte */
   .card {
+    width: 100%; max-width: 440px;
     background: var(--card);
-    border-radius: var(--radius);
-    box-shadow: 0 10px 40px rgba(0,0,0,.08);
-    width: 100%;
-    max-width: 420px;
-    padding: 28px 24px;
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border: 1px solid var(--line);
+    border-radius: 24px; box-shadow: var(--shadow);
+    padding: 26px 22px 24px;
   }
+  .card.wide { max-width: 600px; }
+
+  /* Étapes */
+  .steps { display: flex; align-items: center; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+  .steps li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .steps li .dot {
+    width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 11.5px; font-weight: 700; border: 1.5px solid var(--line); color: var(--muted); background: transparent;
+  }
+  .steps li.on { color: var(--ink); font-weight: 600; }
+  .steps li.on .dot { background: var(--sky); border-color: var(--sky); color: #fff; }
+  .steps li.done .dot { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .steps .bar { flex: 1; height: 1.5px; background: var(--line); min-width: 12px; }
+
   .screen { display: none; }
-  .screen.active { display: block; animation: in .25s ease-out; }
-  @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  .icon {
-    width: 56px; height: 56px; border-radius: 16px;
-    background: #e6efe9; color: var(--accent);
-    display: grid; place-items: center; margin-bottom: 18px;
+  .screen.active { display: block; animation: rise .35s cubic-bezier(.2,.7,.2,1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  h1 {
+    font-family: var(--serif); font-weight: 600; color: var(--navy);
+    font-size: 27px; line-height: 1.2; margin: 0 0 10px; letter-spacing: -.005em;
   }
-  .logo { display: block; width: 64px; height: 64px; margin-bottom: 14px; }
-  .place { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
-  h1 { font-size: 24px; line-height: 1.25; margin: 0 0 10px; }
-  p { color: var(--muted); line-height: 1.5; margin: 0 0 22px; font-size: 16px; }
+  .lead { color: var(--muted); font-size: 16px; line-height: 1.55; margin: 0 0 18px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 500; color: var(--navy);
+    background: var(--sky-soft); border-radius: 999px; padding: 6px 11px;
+  }
+  .chip svg { width: 15px; height: 15px; }
+
   .btn {
-    display: block; width: 100%; border: 0; cursor: pointer;
-    font: inherit; font-size: 17px; font-weight: 600;
-    padding: 15px 18px; border-radius: 14px; text-align: center; text-decoration: none;
-    transition: transform .08s, opacity .15s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; border: 0; cursor: pointer; text-decoration: none;
+    font: inherit; font-size: 17px; font-weight: 600; letter-spacing: .01em;
+    padding: 16px 20px; border-radius: 16px;
+    color: #fff; background: linear-gradient(180deg, #3f8fcb, #2f78b4);
+    box-shadow: 0 10px 22px -10px rgba(47,120,180,.8), inset 0 1px 0 rgba(255,255,255,.25);
+    transition: transform .12s ease, box-shadow .2s ease, filter .2s ease;
   }
-  .btn:active { transform: scale(.98); }
-  .btn-primary { background: var(--accent); color: var(--accent-ink); }
-  .btn-ghost { background: transparent; color: var(--muted); margin-top: 8px; font-weight: 500; }
-  .btn + .btn-primary { margin-top: 10px; }
-  .field {
-    border: 1px solid var(--line); border-radius: 14px;
-    padding: 12px 14px; margin-bottom: 10px;
-    display: flex; align-items: center; gap: 12px;
+  .btn:hover { filter: brightness(1.05); }
+  .btn:active { transform: translateY(1px) scale(.99); }
+  .btn:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+  .btn svg { width: 20px; height: 20px; transition: transform .2s ease; }
+  .btn:hover svg { transform: translateX(3px); }
+
+  .note { margin: 14px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+
+  /* Formulaire intégré */
+  .frame-wrap { margin: 4px -22px 0; border-top: 1px solid var(--line); }
+  .frame-wrap iframe { display: block; width: 100%; height: 64vh; border: 0; }
+
+  /* Écran Wi-Fi */
+  .success {
+    width: 64px; height: 64px; border-radius: 50%; margin: 0 0 16px;
+    background: var(--ok-soft); color: var(--ok); display: grid; place-items: center;
   }
-  .field .label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
-  .field .value { font-size: 18px; font-weight: 600; word-break: break-all; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .success svg { width: 32px; height: 32px; }
+  .success path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw .5s .15s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .thanks { display: none; color: var(--ok); font-weight: 600; font-size: 14px; margin: 0 0 6px; letter-spacing: .02em; }
+
+  .creds { margin: 4px 0 20px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .field { display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; background: rgba(255,255,255,.35); }
+  @media (prefers-color-scheme: dark) { .field { background: rgba(255,255,255,.03); } }
+  .field + .field { border-top: 1px solid var(--line); }
   .field > div { flex: 1; min-width: 0; }
+  .field .label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 3px; }
+  .field .value { font-size: 19px; font-weight: 600; color: var(--ink); word-break: break-all; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
   .copy {
-    flex: none; border: 1px solid var(--line); background: #faf9f7; color: var(--ink);
-    font: inherit; font-size: 14px; font-weight: 600; border-radius: 10px; padding: 8px 12px; cursor: pointer;
+    flex: none; display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line); background: var(--card); color: var(--navy);
+    font: inherit; font-size: 14px; font-weight: 600; border-radius: 12px; padding: 9px 12px; cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
   }
-  .copy.ok { background: #e6efe9; color: var(--accent); border-color: #cfe0d5; }
-  .thanks { background: #e6efe9; color: var(--accent); border-radius: 12px; padding: 10px 14px; font-size: 15px; font-weight: 500; margin-bottom: 18px; display: none; }
-  .help { font-size: 14px; margin: 16px 0 0; }
-  .frame-wrap { margin: 0 -24px 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .frame-wrap iframe { display: block; width: 100%; height: 60vh; border: 0; }
-  .card.wide { max-width: 560px; }
+  .copy svg { width: 16px; height: 16px; }
+  .copy.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+
+  .howto { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .howto li { counter-increment: s; display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: var(--ink); padding: 6px 0; }
+  .howto li::before {
+    content: counter(s); flex: none; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--sky-soft); color: var(--navy); font-size: 12.5px; font-weight: 700;
+    display: grid; place-items: center; margin-top: -1px;
+  }
+  .howto b { color: var(--navy); }
+
+  footer { margin-top: auto; padding-top: 26px; font-size: 12px; color: var(--muted); letter-spacing: .04em; text-align: center; }
+
+  @media (max-width: 360px) {
+    h1 { font-size: 24px; }
+    .steps li .txt { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .success path { stroke-dashoffset: 0; }
+  }
 </style>
 </head>
 <body>
 
+<header class="brand">
+  <div class="logo-wrap"><img src="logo.png" alt="Logo Edelweiss" width="62" height="62"></div>
+  <p class="brand-name" data-fill="nomEtablissement"></p>
+  <p class="brand-sub">Wi-Fi invités</p>
+</header>
+
 <main class="card" id="card">
 
-  <!-- 1. Pop-up d'accueil -->
+  <ol class="steps" aria-label="Étapes">
+    <li id="st1" class="on"><span class="dot">1</span><span class="txt">Questionnaire</span></li>
+    <li class="bar" aria-hidden="true"></li>
+    <li id="st2"><span class="dot">2</span><span class="txt">Accès Wi-Fi</span></li>
+  </ol>
+
+  <!-- 1. Accueil -->
   <section class="screen active" id="s-ask">
-    <img class="logo" src="logo.png" alt="" width="64" height="64">
-    <p class="place" data-fill="nomEtablissement"></p>
-    <h1>Bienvenue ! Une petite question avant le Wi-Fi</h1>
-    <p>Répondez à notre questionnaire en quelques instants. L'accès au Wi-Fi vous est donné dès qu'il est envoyé.</p>
-    <button class="btn btn-primary" id="btn-yes">Répondre au questionnaire</button>
+    <h1>Bienvenue&nbsp;!</h1>
+    <p class="lead">Aidez-nous à mieux vous accueillir en répondant à quelques questions. L'accès au Wi-Fi vous est donné juste après.</p>
+    <div class="chips">
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Environ 2 minutes
+      </span>
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+        Wi-Fi offert
+      </span>
+    </div>
+    <button class="btn" id="btn-yes">
+      Répondre au questionnaire
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+    </button>
+    <p class="note">Le Wi-Fi s'affiche à la fin du questionnaire.</p>
   </section>
 
-  <!-- 2a. Formulaire intégré (Tally) -->
+  <!-- 2. Formulaire intégré (Tally, optionnel) -->
   <section class="screen" id="s-embed">
     <h1>Questionnaire</h1>
     <div class="frame-wrap"><iframe id="tally-frame" title="Questionnaire" loading="lazy"></iframe></div>
   </section>
 
-  <!-- 3. Identifiants Wi-Fi -->
+  <!-- 3. Wi-Fi -->
   <section class="screen" id="s-wifi">
-    <div class="icon" aria-hidden="true">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    <div class="success" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
     </div>
-    <div class="thanks" id="thanks">Merci pour votre réponse !</div>
-    <h1>Connectez-vous au Wi-Fi</h1>
-    <p>Ouvrez les réglages Wi-Fi de votre téléphone, choisissez le réseau ci-dessous et collez le mot de passe.</p>
+    <p class="thanks" id="thanks">Merci pour votre réponse !</p>
+    <h1>Vous pouvez vous connecter</h1>
+    <p class="lead">Voici les informations du réseau Wi-Fi.</p>
 
-    <div class="field">
-      <div><div class="label">Réseau</div><div class="value" data-fill="ssid"></div></div>
-      <button class="copy" data-copy="ssid">Copier</button>
-    </div>
-    <div class="field">
-      <div><div class="label">Mot de passe</div><div class="value" data-fill="motDePasse"></div></div>
-      <button class="copy" data-copy="motDePasse">Copier</button>
+    <div class="creds">
+      <div class="field">
+        <div><div class="label">Réseau</div><div class="value" data-fill="ssid"></div></div>
+        <button class="copy" data-copy="ssid" aria-label="Copier le nom du réseau">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <span>Copier</span>
+        </button>
+      </div>
+      <div class="field">
+        <div><div class="label">Mot de passe</div><div class="value" data-fill="motDePasse"></div></div>
+        <button class="copy" data-copy="motDePasse" aria-label="Copier le mot de passe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <span>Copier</span>
+        </button>
+      </div>
     </div>
 
-    <p class="help">Bonne connexion !</p>
+    <ol class="howto">
+      <li><span>Touchez <b>Copier</b> à côté du mot de passe.</span></li>
+      <li><span>Ouvrez les <b>Réglages Wi-Fi</b> de votre téléphone.</span></li>
+      <li><span>Choisissez le réseau <b data-fill="ssid"></b> et collez le mot de passe.</span></li>
+    </ol>
   </section>
 
 </main>
+
+<footer><span data-fill="nomEtablissement"></span> · Bonne connexion</footer>
 
 <script>
 /* ============================================================
@@ -128,17 +261,13 @@ const CONFIG = {
   ssid: "NOM_DU_RESEAU",
   motDePasse: "MOT_DE_PASSE",
 
-  // Option A — lien vers le formulaire Google Forms (ou Tally).
-  // « Oui » emmène le visiteur sur le formulaire. Pour qu'il revienne
-  // au Wi-Fi, mettez dans le message de confirmation du formulaire
-  // le lien de cette page suivi de #merci
-  // (ex. https://gheobechoco.github.io/Wifi-EDELWEISS/#merci).
+  // Lien du Google Form. « Répondre » y emmène le visiteur.
+  // Pour qu'il revienne au Wi-Fi, mettez dans le message de confirmation
+  // du formulaire le lien de cette page suivi de #merci.
   formulaireUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfjpVQ9yxsRaVos53wE9VYkxP2BJEKREGs6W0_Px8O0U9VCBA/viewform",
 
-  // Option B (recommandée) — identifiant d'un formulaire Tally.
-  // Ex. pour https://tally.so/r/w4Ab2X, mettre "w4Ab2X".
-  // Le formulaire s'affiche DANS la page et le Wi-Fi apparaît
-  // automatiquement dès qu'il est envoyé. Laisser "" pour utiliser l'option A.
+  // Optionnel — identifiant d'un formulaire Tally à intégrer dans la page
+  // (ex. "w4Ab2X"). Laisser "" pour utiliser le Google Form.
   tallyId: "",
 
   // Ne plus reposer la question à un visiteur qui a déjà répondu.
@@ -156,6 +285,10 @@ document.querySelectorAll("[data-fill]").forEach(el => {
 function show(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
   $("card").classList.toggle("wide", id === "s-embed");
+  const wifi = id === "s-wifi";
+  $("st1").className = wifi ? "done" : "on";
+  $("st2").className = wifi ? "on" : "";
+  $("st1").querySelector(".dot").textContent = wifi ? "✓" : "1";
   window.scrollTo(0, 0);
 }
 
@@ -175,7 +308,6 @@ if (location.hash === "#merci") {
   try { if (localStorage.getItem(KEY)) showWifi(false); } catch (e) {}
 }
 
-
 $("btn-yes").onclick = () => {
   if (CONFIG.tallyId) {
     $("tally-frame").src = "https://tally.so/embed/" + encodeURIComponent(CONFIG.tallyId) +
@@ -186,16 +318,18 @@ $("btn-yes").onclick = () => {
   }
 };
 
-
 // Tally prévient la page quand le formulaire intégré est envoyé
 window.addEventListener("message", (e) => {
-  if (!/(^|\.)tally\.so$/.test(new URL(e.origin).hostname)) return;
+  let host = "";
+  try { host = new URL(e.origin).hostname; } catch (err) { return; }
+  if (!/(^|\.)tally\.so$/.test(host)) return;
   const data = typeof e.data === "string" ? e.data : JSON.stringify(e.data || "");
   if (data.includes("Tally.FormSubmitted")) setTimeout(() => showWifi(true), 1200);
 });
 
 // Boutons « Copier »
 document.querySelectorAll("[data-copy]").forEach(btn => {
+  const label = btn.querySelector("span");
   btn.onclick = async () => {
     const text = CONFIG[btn.dataset.copy];
     try {
@@ -205,8 +339,8 @@ document.querySelectorAll("[data-copy]").forEach(btn => {
       t.value = text; document.body.appendChild(t); t.select();
       document.execCommand("copy"); t.remove();
     }
-    btn.textContent = "Copié ✓"; btn.classList.add("ok");
-    setTimeout(() => { btn.textContent = "Copier"; btn.classList.remove("ok"); }, 1800);
+    label.textContent = "Copié"; btn.classList.add("ok");
+    setTimeout(() => { label.textContent = "Copier"; btn.classList.remove("ok"); }, 1800);
   };
 });
 </script>
